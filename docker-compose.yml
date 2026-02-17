@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # Development Service
+  # ===========================================
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: arqui-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - WATCHPACK_POLLING=true
+    restart: unless-stopped
+    profiles:
+      - dev
+
+  # ===========================================
+  # Production Service
+  # ===========================================
+  app-prod:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: arqui-prod
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    restart: always
+    profiles:
+      - prod
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# Networks (optional, for future microservices)
+networks:
+  default:
+    name: arqui-network
